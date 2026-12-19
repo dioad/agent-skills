@@ -132,14 +132,14 @@ func (m *Manager) CreateSubscription(ctx context.Context, ...) (*Subscription, e
     zerolog.Ctx(ctx).Info().
         Str("subscription_id", subscription.ID).
         Str("action", "subscription_created").
-        Msg("Audit: subscription created")
+        Msg("audit: subscription created")
     return subscription, nil
 }
 
 // Wrong — global logger loses all request-scoped fields
 func (m *Manager) CreateSubscription(ctx context.Context, ...) (*Subscription, error) {
     ...
-    log.Info().Str("subscription_id", subscription.ID).Msg("Audit: subscription created") // missing request ID, trace, etc.
+    log.Info().Str("subscription_id", subscription.ID).Msg("audit: subscription created") // missing request ID, trace, etc.
     return subscription, nil
 }
 ```
@@ -153,13 +153,13 @@ Derive these contexts from the labelled root context (see "Application Startup")
 // from the manager's enriched context.
 func (m *Manager) worker(ctx context.Context, id int) {
     logger := zerolog.Ctx(ctx).With().Int("worker_id", id).Logger()
-    logger.Debug().Msg("Starting webhook worker")
+    logger.Debug().Msg("starting webhook worker")
     for {
         select {
         case job := <-m.eventQueue:
             m.processJob(ctx, job)
         case <-ctx.Done():
-            logger.Debug().Msg("Stopping webhook worker")
+            logger.Debug().Msg("stopping webhook worker")
             return
         }
     }
@@ -168,7 +168,7 @@ func (m *Manager) worker(ctx context.Context, id int) {
 // Correct — lifecycle method uses context logger; the caller derives ctx from
 // the labelled root with context.WithoutCancel, so it keeps the service label.
 func (m *Manager) Shutdown(ctx context.Context) error {
-    zerolog.Ctx(ctx).Info().Msg("Shutting down webhook manager")
+    zerolog.Ctx(ctx).Info().Msg("shutting down webhook manager")
     ...
 }
 ```
@@ -347,8 +347,8 @@ over re-deriving it at each layer.
 
 ## Log Messages
 
-- Use sentence case; start messages with a capital letter
-- Keep messages lowercase — they are machine-readable strings, not prose
+- Start every message with a lowercase letter, and spell acronyms in lowercase too (`sse`, `tls`, `jwt`)
+- Keep messages short and machine-readable: they are strings to search for, not prose
 - Never end a message with punctuation
 - Do not interpolate dynamic values into the message string; put them in typed fields
 
@@ -359,7 +359,7 @@ log.Error().Err(err).Str("cookie", name).Msg("missing or invalid state cookie")
 
 // Wrong
 log.Error().Msgf("failed to refresh token: %v", err)  // swallows structured err field
-log.Error().Msg("Failed to refresh token.")            // capital + punctuation
+log.Error().Msg("Failed to refresh token.")            // capital and trailing punctuation
 ```
 
 ## Construction-Time Loggers
