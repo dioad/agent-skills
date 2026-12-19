@@ -40,6 +40,9 @@ phased-refactor pattern.
 Per finding: baseline `gocognit <file>`, make the minimal fix, run the target
 repo's pre-completion checks (`make verify` or its `project-checks` sequence),
 re-check `gocognit` (complexity must not rise unless the readable form requires
-it), commit `fix: <finding title>`, then move the finding to
-`doc/claude-review-architecture-resolved.md` with its commit SHA and
-complexity delta. Do not push.
+it), commit `fix: <finding title>` with a `Finding: <N>` trailer naming the
+finding, then move the finding to `doc/claude-review-architecture-resolved.md`
+with the date it was resolved and its complexity delta. Never write commit
+hashes into either document: a rebase or squash merge changes them, while the
+trailer survives, and `git log --grep='^Finding: <N>$'` lists the commits. Do
+not push.

@@ -48,7 +48,24 @@ The two files are:
 
 - **`doc/claude-review-architecture.md`** — open (unresolved) findings.
 - **`doc/claude-review-architecture-resolved.md`** — resolved findings,
-  with commit SHA and outcome for each.
+  with the date each was resolved and its outcome.
+
+Neither file records commit hashes. Each commit that works on a finding names
+it in a `Finding` trailer instead (see Phase 2, step 6), and git lists the
+commits behind a finding:
+
+```bash
+git log --grep='^Finding: 12$'
+git log --format='%h %s %(trailers:key=Finding,valueonly)'
+```
+
+A rebase or squash merge gives a branch's commits new hashes, so a hash written
+into a document names a commit the main branch doesn't have. The trailer is part
+of the commit message and survives either merge.
+
+If the project keeps its findings somewhere else, such as a findings register
+whose IDs carry a prefix (`ER-12`), follow its rules, use its IDs in the
+trailer, and leave hashes out of it too.
 
 ---
 
@@ -216,10 +233,19 @@ For each finding:
    1-2 functions with cyclomatic complexity over 15, and fewer than 5
    functions with cognitive complexity over 15.
 
-6. **Commit** -- one conventional commit per finding:
+6. **Commit** -- one conventional commit per finding, ending with a
+   `Finding` trailer that names it by its number (or the project's finding ID),
+   beside any other trailers such as `Co-Authored-By`:
    ```
    fix: <short description matching the finding title>
+
+   <what changed and why>
+
+   Finding: <N>
    ```
+   Every commit for the finding carries the trailer, including both commits
+   of a phased refactor. A commit that works on several findings names them
+   all, separated by commas: `Finding: 12, 14`.
 
 7. **Update documents** -- move the finding from the open file to the
    resolved file:
@@ -233,7 +259,7 @@ For each finding:
      - **File(s):** <path(s)>
      - **Dimension(s):** <dimension(s)>
      - **Priority:** High | Medium | Low
-     - **Resolved in:** <commit-sha>
+     - **Resolved:** YYYY-MM-DD (the commits carry `Finding: <N>`)
      - **Complexity delta:** <before> -> <after>
      - **Description:** <original description>
      - **Outcome:** <what was changed, and why any complexity increase was accepted>
